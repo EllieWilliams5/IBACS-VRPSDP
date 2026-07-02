@@ -1,0 +1,188 @@
+package vrpsdp.modelo;
+
+/**
+ * Representación de un vértice en las gráficas ejemplares.
+ *
+ * Los vértices van a representar a los clientes y al depósito.
+ *
+ * Todos los vértices tienen 5 atributos: Su identificador, la demanda de
+ * entrega, la demanda de recolección y su par de coordenadas (x,y).
+ *
+ * El identificador y las demandas deben ser no negativos, y las coordenadas
+ * deben ser números finitos. El constructor verifica estas condiciones. También
+ * se verifican en LecturaEjemplar.java al leer desde un archivo, de modo que hay
+ * una doble validación (defensa en profundidad).
+ *
+ * Los primeros tres atributos del depósito tendrán que ser 0.
+ */
+public class Vertice {
+
+    // Atributos.
+
+    /* Identificador del vértice. */
+    private final int id;
+    /* Coordenada horizontal del vértice en el plano. */
+    private final double x;
+    /* Coordenada vertical del vértice en el plano. */
+    private final double y;
+    /* Demanda de entrega del vértice. */
+    private int entrega;
+    /* Demanda de recolección del vértice. */
+    private int recoleccion;
+
+
+    /**
+     * Definición de un vértice.
+     * @param id identificador del vértice.
+     * @param x coordenada horizontal del vértice.
+     * @param y coordenada vertical del vértice.
+     * @param entrega demanda de entrega de un vértice.
+     * @param recoleccion demanda de recolección de un vértice.
+     * @throws IllegalArgumentException si el identificador o las demandas son
+     *         negativos, si alguna coordenada no es finita, o si el depósito
+     *         (id 0) tiene demandas distintas de 0.
+     */
+    public Vertice(int id, double x, double y, int entrega, int recoleccion) {
+
+        // El identificador y las demandas deben ser no negativos.
+        if (id < 0)
+            throw new IllegalArgumentException("El identificador no puede ser negativo.");
+        if (entrega < 0)
+            throw new IllegalArgumentException("La demanda de entrega no puede ser negativa.");
+        if (recoleccion < 0)
+            throw new IllegalArgumentException("La demanda de recolección no puede ser negativa.");
+
+        // Las coordenadas deben ser números finitos.
+        if (Double.isNaN(x) || Double.isInfinite(x) || Double.isNaN(y) || Double.isInfinite(y))
+            throw new IllegalArgumentException("Las coordenadas deben ser números finitos.");
+
+        // El depósito (id 0) debe tener demandas iguales a 0.
+        if (id == 0 && (entrega != 0 || recoleccion != 0))
+            throw new IllegalArgumentException("El depósito (id 0) debe tener entrega y recolección iguales a 0.");
+
+        this.id = id;
+        this.x = x;
+        this.y = y;
+        this.entrega = entrega;
+        this.recoleccion = recoleccion;
+    }
+
+
+    // Getters solamente. No considero necesario agregar Setters.
+
+
+    /**
+     * Regresa el identificador del vértice.
+     * @return identificador del vértice.
+     */
+    public int getId() {
+        return id;
+    }
+
+    /**
+     * Regresa la coordenada horizontal del vértice.
+     * @return la coordenada horizontal del vértice.
+     */
+    public double getX() {
+        return x;
+    }
+
+    /**
+     * Regresa la coordenada vertical del vértice.
+     * @return la coordenada vertical del vértice.
+     */
+    public double getY() {
+        return y;
+    }
+
+    /**
+     * Regresa la demanda de entrega del vértice.
+     * @return demanda de entrega del vértice.
+     */
+    public int getEntrega() {
+        return entrega;
+    }
+
+    /**
+     * Regresa la demanda de recolección del vértice.
+     * @return demanda de recolección del vértice.
+     */
+    public int getRecoleccion() {
+        return recoleccion;
+    }
+
+
+    // Métodos de la clase.
+
+
+    /**
+     * Regresa si el vértice es del depósito.
+     * @return <code>true</code> si el vértice se trata del depósito.
+     *         Para saber esto, verificamos si su identificador es 0.
+     *         <code>false</code> en otro caso.
+     */
+    public boolean esDeposito() {
+        return id == 0;
+    }
+
+    /**
+     * Calcula la distancia euclidiana entre este vértice y otro vértice con
+     * coordenadas. Esta distancia se usará como peso de las aristas en los
+     * ejemplares. La distancia euclidiana esta definida como:
+     * raizCuadrada( (x2 - x1)² + (y2 - y1)² )
+     * @param vecino. El otro vértice con coordenadas.
+     * @return la distancia euclidiana entre este vértice y el recibido.
+     */
+    public double distancia(Vertice vecino) {
+
+        double diferenciaX = this.x - vecino.x;
+        double diferenciaY = this.y - vecino.y;
+
+        return Math.sqrt( Math.pow(diferenciaX, 2) + Math.pow(diferenciaY, 2));
+    }
+
+    /**
+     * Regresa una representación en cadena del vértice.
+     * @return una representación en cadena del vértice.
+     */
+    public String toString() {
+
+        // Si se trata del depósito, imprimimos un mensaje único.
+        if(this.esDeposito())
+            return "\n - Depósito 0 : Demanda y recolección nulos.";
+
+        // En otro caso, imprimimos los datos del cliente.
+        String vertice = String.format("\n - Cliente %s : Coordenadas = (%f,%f) | Entrega = %d | Recolección = %d",
+                                       this.getId(), this.getX(), this.getY(), this.getEntrega(), this.getRecoleccion());
+
+        return vertice;
+    }
+
+
+    // Pequeña demostración de la clase.
+
+    /**
+     * Crea unos cuantos vértices, los imprime y calcula una distancia.
+     * @param args no se usan.
+     */
+    public static void main(String[] args) {
+
+        System.out.println("== Demostración de la clase Vertice ==");
+
+        Vertice deposito = new Vertice(0, 50.0, 50.0, 0, 0);
+        Vertice cliente1 = new Vertice(1, 0.0, 0.0, 5, 3);
+        Vertice cliente2 = new Vertice(2, 3.0, 4.0, 4, 2);
+
+        System.out.println(deposito);
+        System.out.println(cliente1);
+        System.out.println(cliente2);
+
+        System.out.printf("%n¿El vértice 0 es depósito? %b%n", deposito.esDeposito());
+        System.out.printf("¿El vértice 1 es depósito? %b%n", cliente1.esDeposito());
+
+        // El cliente 1 está en (0,0) y el cliente 2 en (3,4): la distancia debe ser 5.
+        System.out.printf("Distancia entre el cliente 1 y el cliente 2: %.4f%n",
+                          cliente1.distancia(cliente2));
+    }
+
+}
